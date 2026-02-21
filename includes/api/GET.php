@@ -20,20 +20,21 @@ function get_all_assets(PDO $pdo): array
 
 		$statement = $pdo->prepare($query);
 
-		if ($statement->execute()) {
-			if ($statement->rowCount() > 0) {
-				http_response_code(200);
-				return $statement->fetchAll();
-			} else {
-				http_response_code(200);
-				return [
-					"message" => "No assets found"
-				];
-			}
+		if (!$statement->execute()) {
+			http_response_code(500);
+			return ["error" => "Internal server error"];
 		}
 
-		http_response_code(500);
-		return ["error" => "Internal server error"];
+		if ($statement->rowCount() <= 0) {
+			http_response_code(404);
+			return [
+				"message" => "No assets found"
+			];
+		}
+
+
+		http_response_code(200);
+		return $statement->fetchAll();
 	} catch (PDOException $exception) {
 		http_response_code(500);
 		return ["error" => $exception->getMessage()];
